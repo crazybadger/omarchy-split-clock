@@ -2,6 +2,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+// Both forms, on purpose. Qt 6.12 (Omarchy 4.5/4.6+) added a QtQuick singleton
+// of its own called Color, so a bare `Color.*` is ambiguous and resolves by
+// import order -- it happens to still work here because qs.Commons is imported
+// last, but the marketplace's compatibility check rejects it outright and a
+// reshuffle of these lines would silently break every colour in the file.
+// Color is the ONLY collision: Style, Border and Util have no QtQuick namesake,
+// so they stay unqualified and only Color is written as Commons.Color.
+import qs.Commons as Commons
 import qs.Ui
 
 // The analogue clock popup: a square card with a bare face -- hour and
@@ -29,7 +37,7 @@ Panel {
   property var anchorItem: null
   property var sibling: null
 
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property string secondHandMode: {
@@ -506,7 +514,7 @@ Panel {
                   width: Math.max(1.5, face.r * 0.014)
                   height: face.r * 0.88 + face.r * 0.2
                   radius: width / 2
-                  color: Color.accent
+                  color: Commons.Color.accent
                   antialiasing: true
                 }
               }
@@ -517,7 +525,7 @@ Panel {
                 width: Math.max(9, face.r * 0.075)
                 height: width
                 radius: width / 2
-                color: root.secondHandMode === "off" ? face.ink : Color.accent
+                color: root.secondHandMode === "off" ? face.ink : Commons.Color.accent
               }
             }
           }
@@ -581,7 +589,7 @@ Panel {
               textFormat: Text.PlainText
               text: root.pageIcons[parent.index]
               // The page showing is lit in the theme's accent, the rest muted.
-              color: root.page === parent.index ? Color.accent : root.ink
+              color: root.page === parent.index ? Commons.Color.accent : root.ink
               font.family: root.contentFontFamily
               font.pixelSize: Style.space(15)
               opacity: root.page === parent.index ? 1 : (dotArea.containsMouse ? 0.5 : 0.28)

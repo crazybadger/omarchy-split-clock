@@ -1,6 +1,14 @@
 import QtQuick
 import Quickshell
 import qs.Commons
+// Both forms, on purpose. Qt 6.12 (Omarchy 4.5/4.6+) added a QtQuick singleton
+// of its own called Color, so a bare `Color.*` is ambiguous and resolves by
+// import order -- it happens to still work here because qs.Commons is imported
+// last, but the marketplace's compatibility check rejects it outright and a
+// reshuffle of these lines would silently break every colour in the file.
+// Color is the ONLY collision: Style, Border and Util have no QtQuick namesake,
+// so they stay unqualified and only Color is written as Commons.Color.
+import qs.Commons as Commons
 import qs.Ui
 
 // A small card under the bar's time while the stopwatch or timer is running:
@@ -26,7 +34,7 @@ PopupWindow {
   // The popup text colour, not the bar label's: the card sits on the popup
   // background, where the bar's (chosen to read against the wallpaper) can
   // vanish -- light on light.
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
 
   signal activated(string page)
 
@@ -72,7 +80,7 @@ PopupWindow {
   readonly property int margin: Style.gapsOut
   readonly property int padX: Style.space(10)
   readonly property int padY: Style.space(5)
-  readonly property var borderSpec: Border.localOrSurfaceSpec("popups", "border", Color.popups.border, Color.popups.border, Math.max(1, Style.space(2)))
+  readonly property var borderSpec: Border.localOrSurfaceSpec("popups", "border", Commons.Color.popups.border, Commons.Color.popups.border, Math.max(1, Style.space(2)))
 
   visible: shown || card.opacity > 0
   color: "transparent"
@@ -123,7 +131,7 @@ PopupWindow {
   BorderSurface {
     id: card
     anchors.fill: parent
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     borderSpec: root.borderSpec
     padding: 0
     radius: Style.cornerRadius

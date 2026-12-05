@@ -1,5 +1,13 @@
 import QtQuick
 import qs.Commons
+// Both forms, on purpose. Qt 6.12 (Omarchy 4.5/4.6+) added a QtQuick singleton
+// of its own called Color, so a bare `Color.*` is ambiguous and resolves by
+// import order -- it happens to still work here because qs.Commons is imported
+// last, but the marketplace's compatibility check rejects it outright and a
+// reshuffle of these lines would silently break every colour in the file.
+// Color is the ONLY collision: Style, Border and Util have no QtQuick namesake,
+// so they stay unqualified and only Color is written as Commons.Color.
+import qs.Commons as Commons
 import qs.Ui
 
 // The countdown timer page. Laid out like the stopwatch so the two feel like
@@ -225,7 +233,7 @@ Item {
       height: width
       radius: width / 2
       readonly property bool on: root.timer !== null && root.timer.repeat
-      readonly property color tint: on ? Color.accent : root.ink
+      readonly property color tint: on ? Commons.Color.accent : root.ink
       color: Qt.rgba(tint.r, tint.g, tint.b, repeatArea.containsMouse ? 0.28 : (on ? 0.2 : 0.1))
       antialiasing: true
       Behavior on color { ColorAnimation { duration: 120 } }
@@ -234,7 +242,7 @@ Item {
         anchors.centerIn: parent
         textFormat: Text.PlainText
         text: "󰑖"
-        color: repeatButton.on ? Color.accent : root.muted
+        color: repeatButton.on ? Commons.Color.accent : root.muted
         font.family: root.fontFamily
         font.pixelSize: Math.round(parent.width * 0.55)
       }
@@ -259,7 +267,7 @@ Item {
       unit: root.unit
       fontFamily: root.fontFamily
       label: root.status === "running" ? "Pause" : root.status === "paused" ? "Resume" : "Start"
-      tint: root.status === "running" ? Color.urgent : Color.accent
+      tint: root.status === "running" ? Commons.Color.urgent : Commons.Color.accent
       enabled: !root.idle || root.entryMs() > 0
       onClicked: root.primary()
     }

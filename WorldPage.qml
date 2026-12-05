@@ -1,5 +1,13 @@
 import QtQuick
 import qs.Commons
+// Both forms, on purpose. Qt 6.12 (Omarchy 4.5/4.6+) added a QtQuick singleton
+// of its own called Color, so a bare `Color.*` is ambiguous and resolves by
+// import order -- it happens to still work here because qs.Commons is imported
+// last, but the marketplace's compatibility check rejects it outright and a
+// reshuffle of these lines would silently break every colour in the file.
+// Color is the ONLY collision: Style, Border and Util have no QtQuick namesake,
+// so they stay unqualified and only Color is written as Commons.Color.
+import qs.Commons as Commons
 import qs.Ui
 
 // The world clock page. A search field and + button at the top, the places
@@ -210,14 +218,14 @@ Item {
       radius: width / 2
       readonly property bool ready: root.suggestions.length > 0 && !root.full
       opacity: ready ? 1 : 0.4
-      color: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, addArea.containsMouse && ready ? 0.28 : 0.18)
+      color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, addArea.containsMouse && ready ? 0.28 : 0.18)
       antialiasing: true
 
       Text {
         anchors.centerIn: parent
         textFormat: Text.PlainText
         text: "+"
-        color: Color.accent
+        color: Commons.Color.accent
         font.family: root.fontFamily
         font.pixelSize: Math.round(parent.height * 0.62)
       }
@@ -241,7 +249,7 @@ Item {
       visible: root.suggestions.length > 0 && search.activeFocus
       height: suggestionColumn.height + Style.space(8)
       radius: Style.cornerRadius
-      color: Color.popups.background
+      color: Commons.Color.popups.background
       border.width: 1
       border.color: root.muted
 
@@ -366,9 +374,9 @@ Item {
           width: Math.round(root.unit * 0.05)
           height: width
           radius: width / 2
-          color: removeArea.containsMouse ? Qt.rgba(Color.urgent.r, Color.urgent.g, Color.urgent.b, 0.12) : "transparent"
+          color: removeArea.containsMouse ? Qt.rgba(Commons.Color.urgent.r, Commons.Color.urgent.g, Commons.Color.urgent.b, 0.12) : "transparent"
           border.width: 1
-          border.color: removeArea.containsMouse ? Color.urgent : root.muted
+          border.color: removeArea.containsMouse ? Commons.Color.urgent : root.muted
           antialiasing: true
           opacity: rowHover.hovered ? 1 : 0
 
@@ -376,7 +384,7 @@ Item {
             anchors.centerIn: parent
             textFormat: Text.PlainText
             text: "✕"
-            color: removeArea.containsMouse ? Color.urgent : root.soft
+            color: removeArea.containsMouse ? Commons.Color.urgent : root.soft
             font.family: root.fontFamily
             font.pixelSize: Math.round(parent.width * 0.5)
           }
